@@ -31,3 +31,22 @@ subprojects {
         }
     }
 }
+
+subprojects {
+    if (!project.state.executed) {
+        project.afterEvaluate {
+            if (project.hasProperty('android')) {
+                project.android.compileSdk = 36
+            }
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
