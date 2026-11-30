@@ -27,7 +27,7 @@ import 'package:mindful/ui/screens/home/bedtime/bedtime_quick_actions.dart';
 class TabBedtime extends ConsumerWidget {
   const TabBedtime({super.key});
 
-  void _setScheduleStatus(
+  static void setScheduleStatus(
     WidgetRef ref,
     BuildContext context,
     bool shouldStart,
@@ -85,30 +85,11 @@ class TabBedtime extends ConsumerWidget {
     return CustomScrollView(
       physics: const BouncingScrollPhysics(),
       slivers: [
-        /// Information about bedtime
-        StyledText(context.locale.bedtime_tab_info).sliver,
-
-        ContentSectionHeader(title: context.locale.schedule_tile_title).sliver,
-
-        8.vSliverBox,
-
         /// Card with start and end time for schedule
         /// also schedule days
         const BedtimeScheduleCard().sliver,
 
-        /// Bedtime schedule status toggler
-        DefaultListTile(
-          position: ItemPosition.bottom,
-          isPrimary: true,
-          switchValue: isScheduleOn,
-          leadingIcon: FluentIcons.sleep_20_regular,
-          titleText: context.locale.schedule_tile_title,
-          subtitleText: context.locale.schedule_tile_subtitle,
-          onPressed: () => _setScheduleStatus(ref, context, !isScheduleOn),
-        ).sliver,
-
-        8.vSliverBox,
-
+        /// Distracting apps
         /// Actions related to bedtime
         const BedtimeQuickActions(),
 

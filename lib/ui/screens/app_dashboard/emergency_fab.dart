@@ -63,9 +63,10 @@ class EmergencyFAB extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return DefaultFabButton(
+      wide: true,
       heroTag: HeroTags.emergencyTileTag,
       icon: FluentIcons.fire_20_filled,
-      label: context.locale.emergency_fab_button,
+      label: "Emergency pause",
       onPressed: () => _useEmergency(context, ref),
     );
   }

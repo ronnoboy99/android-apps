@@ -40,8 +40,10 @@ class RestrictionGroupsScreen extends ConsumerWidget {
           icon: FluentIcons.app_title_20_regular,
           filledIcon: FluentIcons.app_title_20_filled,
           titleText: context.locale.restriction_groups_tab_title,
+          subtitleText: "Share one limit across apps",
           fab: DefaultFabButton(
-            label: context.locale.create_group_fab_button,
+            wide: true,
+            label: "Create group",
             icon: FluentIcons.tab_add_20_filled,
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(

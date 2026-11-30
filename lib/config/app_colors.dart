@@ -43,6 +43,15 @@ abstract class AppColors {
   static const Color avatarBg = Color(0xFFCFE0F5);
   static const Color avatarFg = Color(0xFF0B3A8C);
 
+  /// Colors of the share-of-screen-time bars, darkest (most used) first.
+  static const List<Color> shareBarPalette = [
+    Color(0xFF042A6B),
+    Color(0xFF0B6FB8),
+    Color(0xFF4A9BE0),
+    Color(0xFF9CC4EE),
+    Color(0xFFD5E4F6),
+  ];
+
   /// The hero gradient used on the splash screen and feature cards.
   static const List<Color> heroGradient = [blue, navy];
 

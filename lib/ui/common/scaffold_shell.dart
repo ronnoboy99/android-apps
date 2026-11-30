@@ -24,6 +24,9 @@ class NavbarItem {
   final IconData icon;
   final IconData filledIcon;
   final String? titleText;
+
+  /// Optional grey line under the title (shown while expanded)
+  final String? subtitleText;
   final Widget Function(double collapsingPercentage)? titleBuilder;
   final Widget? fab;
   final Widget sliverBody;
@@ -35,6 +38,7 @@ class NavbarItem {
     required this.filledIcon,
     required this.sliverBody,
     this.titleText,
+    this.subtitleText,
     this.titleBuilder,
     this.fab,
     this.appBarBg,
@@ -49,7 +53,7 @@ class ScaffoldShell extends StatefulWidget {
     super.key,
     this.initialTab,
     this.canGoBack = true,
-    this.appBarExpandedHeight = 200,
+    this.appBarExpandedHeight = 168,
     this.bodyPadding = const EdgeInsets.symmetric(horizontal: 12),
     required this.items,
   });
@@ -110,6 +114,7 @@ class _ScaffoldShellState extends State<ScaffoldShell>
       floatingActionButton:
           widget.items[_selectedTabIndex].fab ?? const SizedBox.shrink(),
       floatingActionButtonAnimator: FloatingActionButtonAnimator.scaling,
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       extendBody: true,
       extendBodyBehindAppBar: true,
       bottomNavigationBar: _haveMultiTabs ? _bottomNavBar() : null,
@@ -206,26 +211,66 @@ class _ScaffoldShellState extends State<ScaffoldShell>
             ...navItem.actions ?? [],
             widget.bodyPadding.right.hBox,
           ],
+          leadingWidth: 68,
           leading: widget.canGoBack
-              ? IconButton(
-                  icon: Icon(
-                    FluentIcons.chevron_left_24_filled,
-                    color: Theme.of(context).colorScheme.onSecondaryContainer,
+              ? Padding(
+                  padding: const EdgeInsets.only(left: 16),
+                  child: Center(
+                    child: Material(
+                      color: Theme.of(context).colorScheme.secondaryContainer,
+                      shape: const CircleBorder(),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => context.popOrPushReplace(AppRoutes.homePath),
+                        child: SizedBox(
+                          width: 44,
+                          height: 44,
+                          child: Icon(
+                            FluentIcons.chevron_left_24_filled,
+                            size: 20,
+                            color: Theme.of(context).colorScheme.onSurface,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                  onPressed: () => context.popOrPushReplace(AppRoutes.homePath),
                 )
               : null,
           flexibleSpace: FlexibleSpaceBar(
-            expandedTitleScale: 1.75,
+            expandedTitleScale: 1.0,
             background: innerBoxIsScrolled ? null : navItem.appBarBg,
             collapseMode: CollapseMode.parallax,
             titlePadding: EdgeInsets.only(
-              bottom: 13,
+              bottom: 16,
               left: isRtl ? 0 : widget.bodyPadding.left + leftPadding,
               right: isRtl ? widget.bodyPadding.right + leftPadding : 0,
             ),
-            title: navItem.titleBuilder?.call(1 - percentage) ??
-                AppBarTitle(titleText: navItem.titleText!),
+            title: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                navItem.titleBuilder?.call(1 - percentage) ??
+                    AppBarTitle(titleText: navItem.titleText!),
+                if (navItem.subtitleText != null)
+                  ClipRect(
+                    child: Align(
+                      alignment: Alignment.topLeft,
+                      heightFactor: 1 - percentage,
+                      child: Opacity(
+                        opacity: 1 - percentage,
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: StyledText(
+                            navItem.subtitleText!,
+                            fontSize: 16,
+                            isSubtitle: true,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         );
       },
@@ -285,7 +330,7 @@ class AppBarTitle extends StatelessWidget {
     return Skeleton.leaf(
       child: StyledText(
         titleText.isEmpty ? "Title" : titleText,
-        fontSize: 24,
+        fontSize: 28,
         maxLines: 2,
         fontWeight: FontWeight.w600,
         overflow: TextOverflow.ellipsis,

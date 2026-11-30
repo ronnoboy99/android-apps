@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/core/enums/item_position.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
 import 'package:mindful/core/extensions/ext_widget.dart';
+import 'package:mindful/providers/apps/apps_info_provider.dart';
 import 'package:mindful/providers/restrictions/bedtime_provider.dart';
 import 'package:mindful/ui/common/default_list_tile.dart';
 import 'package:mindful/ui/common/device_dnd_tile.dart';
@@ -30,46 +31,27 @@ class BedtimeQuickActions extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final shouldStartDnd =
-        ref.watch(bedtimeScheduleProvider.select((v) => v.shouldStartDnd));
+    final packages =
+        ref.watch(bedtimeScheduleProvider.select((v) => v.distractingApps));
+    final infos = ref.watch(appsInfoProvider.select((v) => v.value));
 
-    final isScheduleOn =
-        ref.watch(bedtimeScheduleProvider.select((v) => v.isScheduleOn));
+    final names = packages
+        .map((p) => infos?[p]?.name)
+        .whereType<String>()
+        .toList();
+    final extra = names.length - 2;
+    final subtitle = names.isEmpty
+        ? "No apps selected"
+        : "${names.take(2).join(", ")}${extra > 0 ? " +$extra" : ""} paused";
 
-    return MultiSliver(
-      children: [
-        /// Bedtime actions
-        ContentSectionHeader(title: context.locale.quick_actions_heading)
-            .sliver,
-
-        /// Should start dnd
-        DndSwitchTile(
-          position: ItemPosition.top,
-          enabled: !isScheduleOn,
-          switchValue: shouldStartDnd,
-          onPressed: () => ref
-              .read(bedtimeScheduleProvider.notifier)
-              .setShouldStartDnd(!shouldStartDnd),
-        ),
-
-        /// Manage Dnd settings
-        const DeviceDndTile(
-          position: ItemPosition.mid,
-        ),
-
-        /// Manage distracting apps
-        DefaultListTile(
-          position: ItemPosition.bottom,
-          leading: const Icon(FluentIcons.weather_moon_20_regular),
-          titleText: context.locale.distracting_apps_tile_title,
-          subtitleText: context.locale.distracting_apps_tile_subtitle,
-          trailing: const Icon(FluentIcons.arrow_up_right_20_filled),
-          onPressed: () => showDefaultBottomSheet(
-            context: context,
-            sliverBody: const BedtimeDistractingAppsList(),
-          ),
-        ),
-      ],
-    );
+    return DefaultListTile(
+      margin: const EdgeInsets.only(top: 20),
+      titleText: "Distracting apps",
+      subtitleText: subtitle,
+      onPressed: () => showDefaultBottomSheet(
+        context: context,
+        sliverBody: const BedtimeDistractingAppsList(),
+      ),
+    ).sliver;
   }
 }

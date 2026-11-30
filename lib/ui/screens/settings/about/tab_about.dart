@@ -12,6 +12,7 @@ import 'dart:math';
 
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
+import 'package:sliver_tools/sliver_tools.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/config/navigation/app_routes.dart';
 import 'package:mindful/core/enums/item_position.dart';
@@ -35,9 +36,8 @@ class TabAbout extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return CustomScrollView(
-      physics: const BouncingScrollPhysics(),
-      slivers: [
+    return MultiSliver(
+      children: [
         const SliverAppVersionInfo(),
 
         /// Breathing logo
@@ -148,7 +148,6 @@ class TabAbout extends ConsumerWidget {
               .launchUrl(AppConstants.privacyPolicyUrl),
         ).rightCentered.sliver,
 
-        const SliverTabsBottomPadding(),
       ],
     );
   }

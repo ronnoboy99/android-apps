@@ -69,131 +69,55 @@ class RestrictionGroupCard extends ConsumerWidget {
         onDismiss: () => _deleteGroup(context, ref),
         child: RoundedContainer(
           borderRadius: BorderRadius.circular(0),
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(18),
           color: Theme.of(context).colorScheme.surfaceContainer,
           onPressed: () => _goToEditScreen(context, ref),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
             children: [
-              Row(
-                children: [
-                  /// Remaining time indicator
-                  Container(
-                    height: 36,
-                    width: 36,
-                    padding: const EdgeInsets.all(4),
-                    child: Stack(
-                      children: [
-                        CircularProgressIndicator(
-                          value: 1,
-                          strokeWidth: 6,
-                          strokeCap: StrokeCap.round,
-                          color:
-                              Theme.of(context).colorScheme.secondaryContainer,
-                        ),
-                        CircularProgressIndicator(
-                          strokeWidth: 6,
-                          strokeCap: StrokeCap.round,
-                          value: progress > 0 ? progress : 1,
-                          color: timeSpent > 0 &&
-                                  group.timerSec > 0 &&
-                                  progress >= 1
-                              ? Theme.of(context).colorScheme.error
-                              : null,
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  12.hBox,
-
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        /// Group title
-                        StyledText(
-                          group.groupName,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-
-                        /// Active period
-                        StyledText(
-                          group.periodDurationInMins > 0
-                              ? context.locale.app_active_period_tile_subtitle(
-                                  group.activePeriodStart.format(context),
-                                  group.activePeriodEnd.format(context),
-                                )
-                              : context.locale.app_limit_status_not_set,
-                          color: Theme.of(context).hintColor,
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  12.hBox,
-
-                  /// Timer and Time used
-                  if (group.timerSec > 0) ...[
-                    /// Time used
-                    TimeTextShort(
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    /// Group title
+                    StyledText(
+                      group.groupName,
                       fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      timeDuration: timeSpent.seconds,
-                      secondaryFontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w600,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
+                    4.vBox,
 
-                    const StyledText(
-                      " / ",
-                      fontSize: 14,
-                    ),
-
-                    /// Timer limit
-                    TimeTextShort(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      timeDuration: group.timerSec.seconds,
-                      secondaryFontWeight: FontWeight.w600,
+                    /// Names of the grouped apps
+                    StyledText(
+                      groupedAppsInfo == null
+                          ? "..."
+                          : groupedAppsInfo.map((e) => e.name).join(", "),
+                      fontSize: 13,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ],
-                ],
-              ),
-              12.vBox,
-
-              /// Apps
-              ClipRRect(
-                borderRadius: BorderRadius.circular(40),
-                child: Container(
-                  height: 40,
-                  color: Theme.of(context).colorScheme.surfaceContainerHigh,
-                  child: Skeletonizer.zone(
-                    enableSwitchAnimation: true,
-                    enabled: groupedAppsInfo == null,
-                    child: ListView.builder(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      physics: const BouncingScrollPhysics(),
-                      scrollDirection: Axis.horizontal,
-                      itemCount: groupedAppsInfo?.length ??
-                          group.distractingApps.length,
-                      itemBuilder: (context, index) {
-                        final appInfo = groupedAppsInfo?.elementAtOrNull(index);
-
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 4),
-                          child: appInfo == null
-                              ? const Bone.icon(size: 28)
-                              : ApplicationIcon(
-                                  appInfo: appInfo,
-                                  size: 14,
-                                ),
-                        );
-                      },
-                    ),
-                  ),
                 ),
+              ),
+              12.hBox,
+
+              /// Daily limit
+              if (group.timerSec > 0)
+                TimeTextShort(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  timeDuration: group.timerSec.seconds,
+                  secondaryFontWeight: FontWeight.w500,
+                ),
+              6.hBox,
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 22,
+                color: timeSpent > 0 && group.timerSec > 0 && progress >= 1
+                    ? Theme.of(context).colorScheme.error
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ],
           ),

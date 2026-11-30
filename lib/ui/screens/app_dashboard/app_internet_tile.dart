@@ -55,17 +55,12 @@ class AppInternetTile extends ConsumerWidget {
             onPressed: onPressed,
           )
         : DefaultListTile(
-            position: ItemPosition.mid,
             switchValue: haveInternetAccess,
             enabled: !appInfo.isImpSysApp,
-            titleText: context.locale.internet_access_tile_title,
-            subtitleText: context.locale.internet_access_tile_subtitle,
-            leadingIcon: haveInternetAccess
-                ? FluentIcons.globe_20_regular
-                : FluentIcons.globe_prohibited_16_filled,
+            titleText: "Internet access",
+            subtitleText: "Allow ${appInfo.name} online",
             accent:
                 haveInternetAccess ? null : Theme.of(context).colorScheme.error,
-            isSelected: havePermission,
             onPressed: onPressed,
           );
   }

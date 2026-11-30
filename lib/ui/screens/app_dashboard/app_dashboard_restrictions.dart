@@ -100,107 +100,24 @@ class AppDashboardRestrictions extends ConsumerWidget {
           isPurged: isPurged,
         ).sliver,
 
-        /// Usage reminders
-        SliverAnimatedPaintExtent(
-          duration: 500.ms,
-          child: SliverVisibility(
-            visible: restriction.timerSec > 0,
-            sliver: DefaultDropdownTile<ReminderType>(
-              value: restriction.reminderType,
-              position: ItemPosition.mid,
-              leadingIcon: FluentIcons.dual_screen_closed_alert_20_regular,
-              titleText: context.locale.usage_reminders_tile_title,
-              dialogIcon: FluentIcons.dual_screen_closed_alert_20_filled,
-              infoText: context.locale.usage_reminders_tile_subtitle,
-              onSelected: (type) =>
-                  ref.read(appsRestrictionsProvider.notifier).setReminderType(
-                        appInfo.packageName,
-                        type,
-                      ),
-              items: {
-                "None": ReminderType.none,
-                "Toast": ReminderType.toast,
-                "Notification": ReminderType.notification,
-                "Overlay": ReminderType.modalSheet,
-              }
-                  .entries
-                  .map((e) => DefaultDropdownItem(label: e.key, value: e.value))
-                  .toList(),
-            ).sliver,
-          ),
-        ),
-
         /// App launch limit
         DefaultHero(
           tag: HeroTags.appLaunchLimitTileTag(appInfo.packageName),
           child: DefaultListTile(
             enabled: !appInfo.isImpSysApp,
-            position: ItemPosition.mid,
-            titleText: context.locale.app_launch_limit_tile_title,
-            subtitleText: context.locale
-                .app_launch_limit_tile_subtitle(todaysLaunchCount),
-            leadingIcon: FluentIcons.rocket_20_regular,
-            trailing: restriction.launchLimit > 0
-                ? Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: StyledText(
-                      restriction.launchLimit.toString(),
-                      fontSize: 16,
-                    ),
-                  )
-                : StyledText(
-                    context.locale.app_limit_status_not_set,
-                    isSubtitle: true,
-                  ),
+            titleText: "Launch limit",
+            trailing: StyledText(
+              restriction.launchLimit > 0
+                  ? "${restriction.launchLimit} opens a day"
+                  : context.locale.app_limit_status_not_set,
+              fontSize: 14,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
             onPressed: () => _onLaunchCountPressed(
               context: context,
               ref: ref,
               launchLimit: restriction.launchLimit,
             ),
-          ),
-        ).sliver,
-
-        /// Active period
-        DefaultExpandableListTile(
-          enabled: !appInfo.isImpSysApp,
-          position: ItemPosition.mid,
-          leadingIcon: FluentIcons.drink_coffee_20_regular,
-          titleText: context.locale.app_active_period_tile_title,
-          subtitleText: restriction.periodDurationInMins > 0
-              ? context.locale.app_active_period_tile_subtitle(
-                  restriction.activePeriodStart.format(context),
-                  restriction.activePeriodEnd.format(context),
-                )
-              : context.locale.app_limit_status_not_set,
-          canExpand: () {
-            /// If restricted by invincible mode
-            final isInvincibleRestricted = ref.read(
-                    parentalControlsProvider.select((v) =>
-                        v.isInvincibleModeOn && v.includeAppsActivePeriod)) &&
-                !ref
-                    .read(parentalControlsProvider.notifier)
-                    .isBetweenInvincibleWindow;
-
-            if (isInvincibleRestricted &&
-                restriction.periodDurationInMins > 0) {
-              context
-                  .showSnackAlert(context.locale.invincible_mode_snack_alert);
-
-              return false;
-            }
-
-            return true;
-          },
-          content: ActivePeriodTileContent(
-            totalDuration: restriction.periodDurationInMins.minutes,
-            startTime: restriction.activePeriodStart,
-            endTime: restriction.activePeriodEnd,
-            onTimeChanged: (start, end) =>
-                ref.read(appsRestrictionsProvider.notifier).updateActivePeriod(
-                      appInfo.packageName,
-                      start,
-                      end,
-                    ),
           ),
         ).sliver,
 
@@ -210,14 +127,11 @@ class AppDashboardRestrictions extends ConsumerWidget {
         /// Associated restriction group
         DefaultListTile(
           enabled: !appInfo.isImpSysApp,
-          position: ItemPosition.bottom,
-          titleText: context.locale.restriction_groups_tab_title,
-          subtitleText:
-              restrictionGroupName ?? context.locale.app_limit_status_not_set,
-          leadingIcon: FluentIcons.app_title_20_regular,
-          trailing: Icon(
-            FluentIcons.chevron_right_20_regular,
-            color: appInfo.isImpSysApp ? Theme.of(context).disabledColor : null,
+          titleText: "Group",
+          trailing: StyledText(
+            restrictionGroupName ?? context.locale.app_limit_status_not_set,
+            fontSize: 14,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           onPressed: () =>
               Navigator.of(context).pushNamed(AppRoutes.restrictionGroupsPath),

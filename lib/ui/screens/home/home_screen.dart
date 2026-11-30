@@ -24,6 +24,8 @@ import 'package:mindful/providers/system/mindful_settings_provider.dart';
 import 'package:mindful/ui/common/scaffold_shell.dart';
 import 'package:mindful/ui/dialogs/confirmation_dialog.dart';
 import 'package:mindful/ui/screens/home/bedtime/tab_bedtime.dart';
+import 'package:mindful/ui/screens/home/bedtime/bedtime_toggle_button.dart';
+import 'package:mindful/ui/screens/home/blocking/tab_blocking.dart';
 import 'package:mindful/ui/screens/home/dashboard/customize_glance_cards.dart';
 import 'package:mindful/ui/screens/home/dashboard/focus_now_fab.dart';
 import 'package:mindful/ui/screens/home/dashboard/greetings_username.dart';
@@ -82,38 +84,32 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return PopScope(
       onPopInvokedWithResult: (didPop, _) => SystemNavigator.pop(),
       child: ScaffoldShell(
-        initialTab: widget.initialTabIndex ?? homeTab.index,
+        // Old 4-tab indexes (dashboard, statistics, notifications, bedtime)
+        // are mapped onto the 3 mockup tabs: Statistics, Blocking, Bedtime
+        initialTab: const [0, 0, 0, 2][widget.initialTabIndex ?? homeTab.index],
         canGoBack: false,
         items: [
           NavbarItem(
-            titleText: context.locale.dashboard_tab_title,
-            icon: FluentIcons.home_20_regular,
-            filledIcon: FluentIcons.home_20_filled,
-            sliverBody: const TabDashboard(),
-            titleBuilder: (_) => const GreetingsUsername(),
-            fab: const FocusNowFab(),
-            actions: const [
-              CustomizeGlanceCards(),
-              _SettingsButton(),
-            ],
-          ),
-          NavbarItem(
             titleText: context.locale.statistics_tab_title,
+            subtitleText: "Where your time goes today",
             icon: FluentIcons.data_pie_24_regular,
             filledIcon: FluentIcons.data_pie_24_filled,
+            actions: const [_SettingsButton()],
             sliverBody: const TabStatistics(),
           ),
           NavbarItem(
-            icon: FluentIcons.alert_urgent_20_regular,
-            filledIcon: FluentIcons.alert_urgent_20_filled,
-            titleText: context.locale.notifications_tab_title,
-            fab: const NewNotificationScheduleFab(),
-            sliverBody: const TabNotifications(),
+            titleText: "Blocking",
+            subtitleText: "Block apps and websites",
+            icon: FluentIcons.shield_20_regular,
+            filledIcon: FluentIcons.shield_20_filled,
+            sliverBody: const TabBlocking(),
           ),
           NavbarItem(
             titleText: context.locale.bedtime_tab_title,
+            subtitleText: "Wind down, wake up fresh",
             icon: FluentIcons.sleep_20_regular,
             filledIcon: FluentIcons.sleep_20_filled,
+            fab: const BedtimeToggleButton(),
             sliverBody: const TabBedtime(),
           ),
         ],

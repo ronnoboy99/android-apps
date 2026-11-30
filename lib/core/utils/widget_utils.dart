@@ -15,7 +15,16 @@ ItemPosition getItemPositionInList(int index, int length) => length <= 1
             : ItemPosition.mid;
 
 /// Creates [BorderRadius] from the given [ItemPosition] for the group item
+///
+/// Mockup style: every item is its own fully rounded card, so only [ItemPosition.fit]
+/// (no rounding, used for inner content) differs from the rest.
 BorderRadius getBorderRadiusFromPosition(ItemPosition position) =>
+    position == ItemPosition.fit
+        ? BorderRadius.zero
+        : BorderRadius.circular(24);
+
+// ignore: unused_element
+BorderRadius _legacyGroupedBorderRadius(ItemPosition position) =>
     switch (position) {
       /// Nothing
       ItemPosition.fit => BorderRadius.circular(0),

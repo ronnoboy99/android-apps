@@ -23,7 +23,7 @@ import 'package:mindful/ui/common/sliver_tabs_bottom_padding.dart';
 import 'package:mindful/ui/common/styled_text.dart';
 import 'package:mindful/ui/dialogs/confirmation_dialog.dart';
 import 'package:mindful/ui/permissions/accessibility_permission_card.dart';
-import 'package:mindful/ui/screens/websites_blocking/add_websites_fab.dart';
+import 'package:mindful/ui/screens/websites_blocking/websites_blocking_panel.dart';
 import 'package:mindful/ui/screens/websites_blocking/sliver_blocked_websites_list.dart';
 import 'package:mindful/ui/transitions/default_hero.dart';
 
@@ -58,39 +58,12 @@ class WebsitesBlockingScreen extends ConsumerWidget {
       NavbarItem(
         icon: FluentIcons.arrow_flow_diagonal_up_right_12_filled,
         filledIcon: FluentIcons.arrow_flow_diagonal_up_right_12_filled,
-        fab: const AddWebsitesFAB(),
         titleText: context.locale.websites_blocking_tab_title,
+        subtitleText: "Block apps and websites",
         sliverBody: CustomScrollView(
           physics: const BouncingScrollPhysics(),
           slivers: [
-            /// Information about websites blocking
-            StyledText(context.locale.websites_blocking_tab_info).sliver,
-
-            /// Adult content header
-            ContentSectionHeader(title: context.locale.adult_content_heading)
-                .sliver,
-
-            const AccessibilityPermissionCard(),
-
-            /// Block NSFW websites
-            DefaultHero(
-              tag: HeroTags.blockNsfwTileTag,
-              child: DefaultListTile(
-                enabled: haveAccessibilityPermission && !blockNsfwSites,
-                leadingIcon: FluentIcons.video_prohibited_20_regular,
-                titleText: context.locale.block_nsfw_title,
-                subtitleText: context.locale.block_nsfw_subtitle,
-                switchValue: blockNsfwSites,
-                onPressed: () => _turnNsfwBlockerOn(context, ref),
-              ),
-            ).sliver,
-
-            /// Blocked websites header
-            ContentSectionHeader(title: context.locale.blocked_websites_heading)
-                .sliver,
-
-            /// Distracting websites list
-            const SliverBlockedWebsitesList(),
+            const WebsitesBlockingPanel(),
 
             const SliverTabsBottomPadding(),
           ],

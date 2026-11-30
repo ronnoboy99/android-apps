@@ -12,6 +12,8 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
 import 'package:mindful/ui/common/scaffold_shell.dart';
+import 'package:mindful/ui/common/sliver_tabs_bottom_padding.dart';
+import 'package:mindful/ui/common/styled_text.dart';
 import 'package:mindful/ui/screens/settings/about/tab_about.dart';
 import 'package:mindful/ui/screens/settings/database/tab_database.dart';
 import 'package:mindful/ui/screens/settings/general/tab_general.dart';
@@ -27,27 +29,47 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ScaffoldShell(
-      initialTab: initialTabIndex,
       items: [
         NavbarItem(
-          titleText: context.locale.general_tab_title,
-          icon: FluentIcons.color_20_regular,
-          filledIcon: FluentIcons.color_20_filled,
-          sliverBody: const TabGeneral(),
-        ),
-        NavbarItem(
-          titleText: context.locale.database_tab_title,
-          icon: FluentIcons.database_20_regular,
-          filledIcon: FluentIcons.database_20_filled,
-          sliverBody: const TabDatabase(),
-        ),
-        NavbarItem(
-          titleText: context.locale.about_tab_title,
-          icon: FluentIcons.info_20_regular,
-          filledIcon: FluentIcons.info_20_filled,
-          sliverBody: const TabAbout(),
+          titleText: "Settings",
+          subtitleText: "Tune Mindful to you",
+          icon: FluentIcons.settings_20_regular,
+          filledIcon: FluentIcons.settings_20_filled,
+          sliverBody: CustomScrollView(
+            physics: const BouncingScrollPhysics(),
+            slivers: [
+              const _SectionHeader("General"),
+              const TabGeneral(),
+              const _SectionHeader("Data"),
+              const TabDatabase(),
+              const _SectionHeader("About"),
+              const TabAbout(),
+              const SliverTabsBottomPadding(),
+            ],
+          ),
         ),
       ],
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.only(top: 28),
+        child: StyledText(
+          title,
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+      ),
     );
   }
 }

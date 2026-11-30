@@ -10,6 +10,7 @@
 
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
+import 'package:sliver_tools/sliver_tools.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/config/app_themes.dart';
 import 'package:mindful/core/enums/app_theme_mode.dart';
@@ -47,36 +48,19 @@ class TabGeneral extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final mindfulSettings = ref.watch(mindfulSettingsProvider);
 
-    return CustomScrollView(
-      physics: const BouncingScrollPhysics(),
-      slivers: [
-        /// Appearance
-        ContentSectionHeader(
-          title: context.locale.appearance_heading,
-        ).sliver,
-
-        /// Theme mode
-        DefaultDropdownTile<AppThemeMode>(
-          position: ItemPosition.top,
-          value: mindfulSettings.themeMode,
-          dialogIcon: FluentIcons.dark_theme_20_filled,
-          titleText: context.locale.theme_mode_tile_title,
-          onSelected:
-              ref.read(mindfulSettingsProvider.notifier).changeThemeMode,
-          items: [
-            DefaultDropdownItem(
-              label: context.locale.theme_mode_system_label,
-              value: AppThemeMode.system,
-            ),
-            DefaultDropdownItem(
-              label: context.locale.theme_mode_light_label,
-              value: AppThemeMode.light,
-            ),
-            DefaultDropdownItem(
-              label: context.locale.theme_mode_dark_label,
-              value: AppThemeMode.dark,
-            ),
-          ],
+    return MultiSliver(
+      children: [
+        /// Dark mode
+        DefaultListTile(
+          margin: const EdgeInsets.only(top: 8),
+          titleText: "Dark mode",
+          subtitleText: "Use a dark appearance",
+          switchValue: mindfulSettings.themeMode == AppThemeMode.dark,
+          onPressed: () => ref.read(mindfulSettingsProvider.notifier).changeThemeMode(
+                mindfulSettings.themeMode == AppThemeMode.dark
+                    ? AppThemeMode.light
+                    : AppThemeMode.dark,
+              ),
         ).sliver,
 
         /// Material Color
@@ -226,7 +210,6 @@ class TabGeneral extends ConsumerWidget {
           onPressed: () => _openAutoStartSettings(context),
         ).sliver,
 
-        const SliverTabsBottomPadding(),
       ],
     );
   }

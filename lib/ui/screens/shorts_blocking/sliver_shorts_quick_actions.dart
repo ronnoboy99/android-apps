@@ -18,6 +18,7 @@ import 'package:mindful/providers/restrictions/wellbeing_provider.dart';
 import 'package:mindful/providers/system/parental_controls_provider.dart';
 import 'package:mindful/ui/common/default_expandable_list_tile.dart';
 import 'package:mindful/ui/common/default_list_tile.dart';
+import 'package:mindful/ui/common/styled_text.dart';
 
 class SliverShortsQuickActions extends ConsumerWidget {
   const SliverShortsQuickActions({
@@ -65,133 +66,35 @@ class SliverShortsQuickActions extends ConsumerWidget {
     final blockedFeatures =
         ref.watch(wellBeingProvider.select((v) => v.blockedFeatures));
 
+    Widget toggle(String title, String subtitle, PlatformFeatures feature,
+            {bool first = false}) =>
+        DefaultListTile(
+          margin: EdgeInsets.only(top: first ? 20 : 12),
+          enabled: haveNecessaryPerms,
+          titleText: title,
+          subtitleText: subtitle,
+          switchValue: blockedFeatures.contains(feature),
+          onPressed: () =>
+              _toggleFeature(context, ref, blockedFeatures, feature),
+        );
+
     return SliverList.list(
       children: [
-        /// Block instagram features
-        DefaultExpandableListTile(
-          position: ItemPosition.top,
-          leading: _buildIcon(context, "assets/vectors/instagram.svg"),
-          enabled: haveNecessaryPerms,
-          titleText: context.locale.instagram_features_tile_title,
-          subtitleText: context.locale.instagram_features_tile_subtitle,
-          content: Column(
-            children: [
-              /// Reels
-              DefaultListTile(
-                position: ItemPosition.mid,
-                titleText: context.locale.instagram_features_block_reels,
-                switchValue:
-                    blockedFeatures.contains(PlatformFeatures.instagramReels),
-                onPressed: () => _toggleFeature(
-                  context,
-                  ref,
-                  blockedFeatures,
-                  PlatformFeatures.instagramReels,
-                ),
-              ),
-
-              /// Explore
-              DefaultListTile(
-                position: ItemPosition.mid,
-                titleText: context.locale.instagram_features_block_explore,
-                switchValue:
-                    blockedFeatures.contains(PlatformFeatures.instagramExplore),
-                onPressed: () => _toggleFeature(
-                  context,
-                  ref,
-                  blockedFeatures,
-                  PlatformFeatures.instagramExplore,
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        /// Block snapchat features
-        DefaultExpandableListTile(
-          position: ItemPosition.mid,
-          leading: _buildIcon(context, "assets/vectors/snapchat.svg"),
-          enabled: haveNecessaryPerms,
-          titleText: context.locale.snapchat_features_tile_title,
-          subtitleText: context.locale.snapchat_features_tile_subtitle,
-          content: Column(
-            children: [
-              /// Spotlight
-              DefaultListTile(
-                position: ItemPosition.mid,
-                titleText: context.locale.snapchat_features_block_spotlight,
-                switchValue: blockedFeatures
-                    .contains(PlatformFeatures.snapchatSpotlight),
-                onPressed: () => _toggleFeature(
-                  context,
-                  ref,
-                  blockedFeatures,
-                  PlatformFeatures.snapchatSpotlight,
-                ),
-              ),
-
-              /// Discover
-              DefaultListTile(
-                position: ItemPosition.mid,
-                titleText: context.locale.snapchat_features_block_discover,
-                switchValue:
-                    blockedFeatures.contains(PlatformFeatures.snapchatDiscover),
-                onPressed: () => _toggleFeature(
-                  context,
-                  ref,
-                  blockedFeatures,
-                  PlatformFeatures.snapchatDiscover,
-                ),
-              )
-            ],
-          ),
-        ),
-
-        /// Block youtube shorts
-        DefaultListTile(
-          position: ItemPosition.mid,
-          leading: _buildIcon(context, "assets/vectors/youtube.svg"),
-          enabled: haveNecessaryPerms,
-          titleText: context.locale.youtube_features_tile_title,
-          subtitleText: context.locale.youtube_features_tile_subtitle,
-          switchValue: blockedFeatures.contains(PlatformFeatures.youtubeShorts),
-          onPressed: () => _toggleFeature(
-            context,
-            ref,
-            blockedFeatures,
-            PlatformFeatures.youtubeShorts,
-          ),
-        ),
-
-        /// Block facebook reels
-        DefaultListTile(
-          position: ItemPosition.mid,
-          leading: _buildIcon(context, "assets/vectors/facebook.svg"),
-          enabled: haveNecessaryPerms,
-          titleText: context.locale.facebook_features_tile_title,
-          subtitleText: context.locale.facebook_features_tile_subtitle,
-          switchValue: blockedFeatures.contains(PlatformFeatures.facebookReels),
-          onPressed: () => _toggleFeature(
-            context,
-            ref,
-            blockedFeatures,
-            PlatformFeatures.facebookReels,
-          ),
-        ),
-
-        /// Block reddit shorts
-        DefaultListTile(
-          position: ItemPosition.bottom,
-          leading: _buildIcon(context, "assets/vectors/reddit.svg"),
-          enabled: haveNecessaryPerms,
-          titleText: context.locale.reddit_features_tile_title,
-          subtitleText: context.locale.reddit_features_tile_subtitle,
-          switchValue: blockedFeatures.contains(PlatformFeatures.redditShorts),
-          onPressed: () => _toggleFeature(
-            context,
-            ref,
-            blockedFeatures,
-            PlatformFeatures.redditShorts,
+        toggle("Instagram Reels", "Hide the Reels tab",
+            PlatformFeatures.instagramReels,
+            first: true),
+        toggle("YouTube Shorts", "Hide the Shorts shelf",
+            PlatformFeatures.youtubeShorts),
+        toggle("Facebook Reels", "Hide Reels in the feed",
+            PlatformFeatures.facebookReels),
+        toggle("Snapchat Spotlight", "Hide Spotlight",
+            PlatformFeatures.snapchatSpotlight),
+        const Padding(
+          padding: EdgeInsets.only(top: 16),
+          child: StyledText(
+            "Requires the accessibility permission.",
+            fontSize: 13,
+            isSubtitle: true,
           ),
         ),
       ],

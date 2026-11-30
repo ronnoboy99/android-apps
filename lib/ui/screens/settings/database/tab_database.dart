@@ -9,6 +9,7 @@
  */
 
 import 'package:flutter/material.dart';
+import 'package:sliver_tools/sliver_tools.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/ui/common/sliver_tabs_bottom_padding.dart';
 import 'package:mindful/ui/screens/settings/database/export_clear_crash_logs.dart';
@@ -19,16 +20,14 @@ class TabDatabase extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return const CustomScrollView(
-      physics: BouncingScrollPhysics(),
-      slivers: [
+    return MultiSliver(
+      children: [
         /// Backup, restore and reset
         ImportExportDb(),
 
         /// Crash logs
         ExportClearCrashLogs(),
 
-        SliverTabsBottomPadding()
       ],
     );
   }

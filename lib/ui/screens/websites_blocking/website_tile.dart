@@ -52,6 +52,7 @@ class WebsiteTile extends ConsumerWidget {
                 : Theme.of(context).colorScheme.error,
           ),
           titleText: websitehost,
+          subtitleText: "Blocked in all apps",
         ),
       ),
     );

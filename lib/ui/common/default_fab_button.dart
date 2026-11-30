@@ -20,7 +20,11 @@ class DefaultFabButton extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.onPressed,
+    this.wide = false,
   });
+
+  /// Full-width solid pill pinned near the bottom (mockup primary button)
+  final bool wide;
 
   final Object? heroTag;
   final String label;
@@ -30,12 +34,22 @@ class DefaultFabButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return DefaultHero(
       tag: heroTag ?? "defaultScaffoldFabButton",
-      child: FilledButton.icon(
+      child: wide
+          ? SizedBox(
+              width: MediaQuery.sizeOf(context).width - 48,
+              child: FilledButton(
+                onPressed: onPressed,
+                child: Text(label),
+              ),
+            )
+          : FilledButton.icon(
         onPressed: onPressed,
         icon: Icon(icon),
         label: Text(label),
         style: const ButtonStyle().copyWith(
-          elevation: const WidgetStatePropertyAll(5),
+          elevation: const WidgetStatePropertyAll(0),
+          // Theme buttons are full-width; a FAB must size to its content
+          minimumSize: const WidgetStatePropertyAll(Size(0, 56)),
           padding: const WidgetStatePropertyAll(
             EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           ),

@@ -27,6 +27,8 @@ import 'package:mindful/providers/usage/todays_apps_usage_provider.dart';
 import 'package:mindful/providers/restrictions/restriction_groups_provider.dart';
 import 'package:mindful/ui/common/active_period_tile_content.dart';
 import 'package:mindful/ui/common/default_expandable_list_tile.dart';
+import 'package:mindful/ui/common/content_section_header.dart';
+import 'package:mindful/ui/common/styled_text.dart';
 import 'package:mindful/ui/common/default_fab_button.dart';
 import 'package:mindful/ui/common/default_list_tile.dart';
 import 'package:mindful/ui/common/scaffold_shell.dart';
@@ -67,10 +69,19 @@ class _CreateUpdateRestrictionGroupState
     distractingApps: [],
   );
 
+  late final TextEditingController _nameController;
+
   @override
   void initState() {
     super.initState();
     _group = widget.group ?? _group;
+    _nameController = TextEditingController(text: _group.groupName);
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
   }
 
   @override
@@ -103,19 +114,19 @@ class _CreateUpdateRestrictionGroupState
             NavbarItem(
               icon: FluentIcons.tab_desktop_bottom_20_regular,
               filledIcon: FluentIcons.tab_desktop_bottom_20_filled,
-              titleText: _group.groupName,
+              titleText: widget.group == null ? "New group" : "Edit group",
+              subtitleText: "Name it and pick apps",
 
               /// Create OR Update FAB
               fab: DefaultFabButton(
+                wide: true,
                 heroTag: widget.group == null
                     ? null
                     : HeroTags.updateRestrictionGroupTag(_group.id),
                 icon: widget.group == null
                     ? FluentIcons.add_20_filled
                     : FluentIcons.arrow_upload_20_filled,
-                label: widget.group == null
-                    ? context.locale.create_button
-                    : context.locale.update_button,
+                label: "Save group",
                 onPressed: widget.group == null
                     ? _createNewGroup
                     : _updateCurrentGroup,
@@ -123,115 +134,41 @@ class _CreateUpdateRestrictionGroupState
               sliverBody: CustomScrollView(
                 physics: const BouncingScrollPhysics(),
                 slivers: [
-                  IntrinsicHeight(
-                    child: Row(
-                      children: [
-                        /// Time spent
-                        Expanded(
-                          child: UsageGlanceCard(
-                            position: ItemPosition.topLeft,
-                            isPrimary: true,
-                            icon: FluentIcons.phone_20_regular,
-                            title: context
-                                .locale.restriction_group_time_spent_label,
-                            info: timeSpent.seconds.toTimeShort(context),
-                          ),
-                        ),
-                        4.hBox,
-
-                        /// Time left
-                        Expanded(
-                          child: UsageGlanceCard(
-                            position: ItemPosition.topRight,
-                            isPrimary: true,
-                            icon: FluentIcons.phone_screen_time_20_regular,
-                            title: context
-                                .locale.restriction_group_time_left_label,
-                            info: _group.timerSec > 0
-                                ? timeLeft.seconds.toTimeShort(context)
-                                : context.locale.app_limit_status_not_set,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ).sliver,
-
                   /// Group name
-                  DefaultHero(
-                    tag: HeroTags.restrictionGroupNameTileTag(_group.id),
-                    child: DefaultListTile(
-                      position: ItemPosition.mid,
-                      leadingIcon: FluentIcons.app_title_20_regular,
-                      titleText:
-                          context.locale.restriction_group_name_tile_title,
-                      subtitleText: _group.groupName,
-                      onPressed: () => showGroupNameInputDialog(
-                        context: context,
-                        heroTag:
-                            HeroTags.restrictionGroupNameTileTag(_group.id),
-                        initialText: _group.groupName,
-                      ).then(
-                        (name) {
-                          _group = _group.copyWith(groupName: name);
-                          setState(() {});
-                        },
-                      ),
+                  const Padding(
+                    padding: EdgeInsets.only(top: 24, bottom: 8),
+                    child: StyledText(
+                      "Group name",
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      isSubtitle: true,
                     ),
                   ).sliver,
-
-                  /// Group active period
-                  DefaultExpandableListTile(
-                    position: ItemPosition.mid,
-                    leadingIcon: FluentIcons.drink_coffee_20_regular,
-                    titleText: context.locale.app_active_period_tile_title,
-                    accent: widget.canUpdateActivePeriod
-                        ? null
-                        : Theme.of(context).colorScheme.error,
-                    subtitleText: _group.periodDurationInMins > 0
-                        ? context.locale.app_active_period_tile_subtitle(
-                            _group.activePeriodStart.format(context),
-                            _group.activePeriodEnd.format(context),
-                          )
-                        : context.locale.app_limit_status_not_set,
-                    content: ActivePeriodTileContent(
-                      totalDuration: _group.periodDurationInMins.minutes,
-                      startTime: _group.activePeriodStart,
-                      endTime: _group.activePeriodEnd,
-                      isModifiable: () {
-                        if (!widget.canUpdateActivePeriod) {
-                          context.showSnackAlert(
-                              context.locale.invincible_mode_snack_alert);
-                        }
-
-                        return widget.canUpdateActivePeriod;
-                      },
-                      onTimeChanged: (start, end) {
-                        _group = _group.copyWith(
-                          activePeriodStart: start,
-                          activePeriodEnd: end,
-                          periodDurationInMins: end.difference(start).inMinutes,
-                        );
-
-                        setState(() {});
-                      },
-                    ),
+                  TextField(
+                    controller: _nameController,
+                    textInputAction: TextInputAction.done,
+                    maxLength: 24,
+                    onChanged: (name) =>
+                        _group = _group.copyWith(groupName: name),
+                    decoration: const InputDecoration(counterText: ""),
                   ).sliver,
 
-                  /// Group timer
+                  /// Daily limit
                   DefaultHero(
                     tag: HeroTags.restrictionGroupTimerTileTag(_group.id),
                     child: DefaultListTile(
-                      position: ItemPosition.bottom,
-                      leadingIcon: FluentIcons.timer_20_regular,
-                      titleText:
-                          context.locale.restriction_group_timer_tile_title,
+                      margin: const EdgeInsets.only(top: 20),
                       accent: widget.canUpdateTimer
                           ? null
                           : Theme.of(context).colorScheme.error,
-                      subtitleText: _group.timerSec > 0
-                          ? _group.timerSec.seconds
-                              .toTimeFull(context, replaceCommaWithAnd: true)
-                          : context.locale.app_limit_status_not_set,
+                      titleText: "Daily limit",
+                      trailing: StyledText(
+                        _group.timerSec > 0
+                            ? _group.timerSec.seconds.toTimeShort(context)
+                            : context.locale.app_limit_status_not_set,
+                        fontSize: 14,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                       onPressed: () {
                         if (!widget.canUpdateTimer) {
                           context.showSnackAlert(
@@ -256,7 +193,7 @@ class _CreateUpdateRestrictionGroupState
                   ).sliver,
 
                   /// Distracting apps
-                  36.vSliverBox,
+                  ContentSectionHeader(title: "Select apps").sliver,
                   SliverDistractingAppsList(
                     isInsideModalSheet: false,
                     distractingApps: _group.distractingApps,

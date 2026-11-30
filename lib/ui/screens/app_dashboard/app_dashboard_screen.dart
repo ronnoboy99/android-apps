@@ -22,7 +22,12 @@ import 'package:mindful/core/extensions/ext_widget.dart';
 import 'package:mindful/core/services/method_channel_service.dart';
 import 'package:mindful/config/app_constants.dart';
 import 'package:mindful/core/utils/date_time_utils.dart';
+import 'package:mindful/config/app_colors.dart';
 import 'package:mindful/models/app_info.dart';
+import 'package:mindful/providers/usage/dated_apps_usage_provider.dart';
+import 'package:mindful/ui/common/rounded_container.dart';
+import 'package:mindful/core/extensions/ext_duration.dart';
+import 'package:mindful/core/extensions/ext_int.dart';
 import 'package:mindful/models/usage_filter_model.dart';
 import 'package:mindful/models/usage_model.dart';
 import 'package:mindful/providers/restrictions/apps_restrictions_provider.dart';
@@ -131,6 +136,13 @@ class _AppDashboardScreenState extends ConsumerState<AppDashboardScreen> {
     final isPurged =
         appTimer > 0 && appTimer <= (weeklyUsages[dateToday]?.screenTime ?? 0);
 
+    final todayTotal = ref.watch(appsUsageProvider(dateToday).select((v) =>
+            v.value?.values.fold<int>(0, (a, u) => a + u.screenTime))) ??
+        0;
+    final todayShare = todayTotal <= 0
+        ? 0.0
+        : ((weeklyUsages[dateToday]?.screenTime ?? 0) / todayTotal) * 100;
+
     final isExcludedFromStats = ref.watch(sharedUniqueDataProvider
         .select((v) => v.excludedApps.contains(widget.packageName)));
 
@@ -147,7 +159,6 @@ class _AppDashboardScreenState extends ConsumerState<AppDashboardScreen> {
       enabled: appInfo.name.isEmpty,
       ignorePointers: false,
       child: ScaffoldShell(
-        appBarExpandedHeight: 220,
         items: [
           NavbarItem(
             icon: FluentIcons.data_pie_20_regular,
@@ -155,51 +166,46 @@ class _AppDashboardScreenState extends ConsumerState<AppDashboardScreen> {
             titleText: appInfo.name.isEmpty
                 ? context.locale.dashboard_tab_title
                 : appInfo.name,
+            subtitleText: "App dashboard",
             fab: const EmergencyFAB(),
-            titleBuilder: (percentage) =>
-                _buildTitle(percentage, appInfo, isPurged),
             sliverBody: CustomScrollView(
               physics: const BouncingScrollPhysics(),
               slivers: [
-                /// Usage type selector and usage info card
-                SliverUsageCards(
-                  usage:
-                      weeklyUsages[_filter.selectedDay] ?? const UsageModel(),
-                  usageType: _filter.usageType,
-                  onUsageTypeChanged: (type) => setState(
-                    () => _filter = _filter.copyWith(usageType: type),
+                /// Used today hero card
+                RoundedContainer(
+                  circularRadius: 24,
+                  margin: const EdgeInsets.only(top: 8),
+                  padding: const EdgeInsets.all(22),
+                  alignment: Alignment.centerLeft,
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: AppColors.heroGradient,
                   ),
-                ),
-
-                20.vSliverBox,
-
-                /// Usage bar chart and selected day changer
-                SliverUsageChartPanel(
-                  chartHeight: 212,
-                  selectedDay: _filter.selectedDay,
-                  selectedWeek: _filter.selectedWeek,
-                  usageType: _filter.usageType,
-                  barChartData: weeklyUsages,
-                  onDayOfWeekChanged: (day) => setState(
-                      () => _filter = _filter.copyWith(selectedDay: day)),
-                  onWeekChanged: (day) => setState(() =>
-                      _filter = _filter.copyWith(selectedWeek: day.weekRange)),
-                ),
-
-                /// Available app setting or functions
-                Row(
-                  children: [
-                    ContentSectionHeader(
-                      title: context.locale.restrictions_heading,
-                    ),
-
-                    const Spacer(),
-
-                    /// Current day
-                    ContentSectionHeader(
-                      title: _filter.selectedDay.dateString(context),
-                    ),
-                  ],
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const StyledText("Used today",
+                          fontSize: 13, color: Colors.white),
+                      6.vBox,
+                      Skeleton.leaf(
+                        child: StyledText(
+                          (weeklyUsages[dateToday]?.screenTime ?? 0)
+                              .seconds
+                              .toTimeFull(context),
+                          fontSize: 34,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                      4.vBox,
+                      StyledText(
+                        "${todayShare.round()}% of your screen time",
+                        fontSize: 14,
+                        color: Colors.white,
+                      ),
+                    ],
+                  ),
                 ).sliver,
 
                 isNetworkOnlyApp
@@ -213,52 +219,6 @@ class _AppDashboardScreenState extends ConsumerState<AppDashboardScreen> {
                         appTimer: appTimer,
                         isPurged: isPurged,
                       ),
-
-                ContentSectionHeader(
-                  title: context.locale.quick_actions_heading,
-                ).sliver,
-
-                /// Launch app button
-                DefaultListTile(
-                  enabled: appInfo.name.isNotEmpty,
-                  position: ItemPosition.top,
-                  titleText: context.locale.launch_app_tile_title,
-                  subtitleText:
-                      context.locale.launch_app_tile_subtitle(appInfo.name),
-                  leadingIcon: FluentIcons.open_20_regular,
-                  onPressed: () async => MethodChannelService.instance
-                      .openAppWithPackage(widget.packageName),
-                ).sliver,
-
-                /// Launch app settings button
-                DefaultListTile(
-                  enabled: appInfo.name.isNotEmpty,
-                  position: ItemPosition.mid,
-                  titleText: context.locale.go_to_app_settings_tile_title,
-                  subtitleText: context.locale.go_to_app_settings_tile_subtitle,
-                  leadingIcon: FluentIcons.launcher_settings_20_regular,
-                  onPressed: () async => MethodChannelService.instance
-                      .openAppSettingsForPackage(widget.packageName),
-                ).sliver,
-
-                /// Exclude from usage chart
-                DefaultListTile(
-                  enabled: !isNetworkOnlyApp && appInfo.name.isNotEmpty,
-                  position: ItemPosition.bottom,
-                  leadingIcon: isExcludedFromStats
-                      ? FluentIcons.phone_dismiss_20_regular
-                      : FluentIcons.phone_20_regular,
-                  switchValue: !isExcludedFromStats,
-                  titleText: context.locale.include_in_stats_tile_title,
-                  subtitleText: context.locale.include_in_stats_tile_subtitle,
-                  accent: isExcludedFromStats
-                      ? Theme.of(context).colorScheme.error
-                      : null,
-                  onPressed: () => _includeExcludeApp(
-                    appInfo.name,
-                    isExcludedFromStats,
-                  ),
-                ).sliver,
 
                 const SliverTabsBottomPadding(),
               ],

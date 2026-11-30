@@ -11,6 +11,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mindful/config/app_colors.dart';
 import 'package:mindful/config/navigation/app_routes.dart';
 import 'package:mindful/core/enums/item_position.dart';
 import 'package:mindful/core/enums/usage_type.dart';
@@ -38,7 +39,11 @@ class ApplicationTile extends ConsumerWidget {
     required this.usageType,
     required this.selectedDay,
     this.position,
+    this.rank = 0,
   });
+
+  /// Position in the list, picks the share bar color
+  final int rank;
 
   final String packageName;
   final UsageType usageType;
@@ -68,12 +73,28 @@ class ApplicationTile extends ConsumerWidget {
 
     final isPurged = appTimer > 0 && appTimer <= screenTimeToday;
 
+    /// Total usage of all apps for selected day (for the share bar)
+    final totalUsage = ref.watch(appsUsageProvider(selectedDay).select((v) =>
+            v.value?.values.fold<int>(
+                0,
+                (sum, u) =>
+                    sum +
+                    (usageType == UsageType.networkUsage
+                        ? u.totalData.toInt()
+                        : u.screenTime.toInt())))) ??
+        0;
+    final ownUsage = usageType == UsageType.networkUsage
+        ? usage.totalData.toInt()
+        : usage.screenTime.toInt();
+    final share = totalUsage <= 0 ? 0.0 : (ownUsage / totalUsage).clamp(0.0, 1.0);
+
     return appInfo == null
         ? 0.vBox
         : DefaultHero(
             tag: HeroTags.applicationTileTag(appInfo.packageName),
             child: DefaultListTile(
-              color: Theme.of(context).colorScheme.surfaceContainerLow,
+              color: Colors.transparent,
+              margin: EdgeInsets.zero,
               position: position,
               onPressed: () {
                 Navigator.of(context).pushNamed(
@@ -93,12 +114,39 @@ class ApplicationTile extends ConsumerWidget {
               titleText: appInfo.name,
 
               /// App's Screen Time OR Data Usage
-              subtitle: StyledText(
-                usageType == UsageType.networkUsage
-                    ? usage.totalData.toData()
-                    : usage.screenTime.seconds.toTimeFull(context),
-                fontSize: 14,
-                color: Theme.of(context).hintColor,
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: StyledText(
+                          usageType == UsageType.networkUsage
+                              ? usage.totalData.toData()
+                              : usage.screenTime.seconds.toTimeFull(context),
+                          fontSize: 13,
+                          color: Theme.of(context).hintColor,
+                        ),
+                      ),
+                      StyledText(
+                        "${(share * 100).round()}%",
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ],
+                  ),
+                  6.vBox,
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: share,
+                      minHeight: 8,
+                      color: AppColors.shareBarPalette[rank.clamp(0, 4)],
+                      backgroundColor:
+                          Theme.of(context).colorScheme.surfaceContainerHighest,
+                    ),
+                  ),
+                ],
               ),
 
               /// Timer picker button

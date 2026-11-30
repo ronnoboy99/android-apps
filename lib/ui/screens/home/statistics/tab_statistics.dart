@@ -23,6 +23,7 @@ import 'package:mindful/providers/usage/weekly_device_usage_provider.dart';
 import 'package:mindful/providers/apps/apps_info_provider.dart';
 import 'package:mindful/providers/apps/filtered_packages_provider.dart';
 import 'package:mindful/providers/usage/todays_apps_usage_provider.dart';
+import 'package:mindful/providers/usage/dated_apps_usage_provider.dart';
 import 'package:mindful/ui/common/default_list_tile.dart';
 import 'package:mindful/ui/common/default_refresh_indicator.dart';
 import 'package:mindful/ui/common/content_section_header.dart';
@@ -57,6 +58,16 @@ class _TabStatisticsState extends ConsumerState<TabStatistics> {
     /// Filtered and sorted apps based on usage type and day of this week
     final filteredApps = ref.watch(filteredPackagesProvider(_filter));
 
+    /// Fractions of total screen time for the top 5 apps (segmented bar)
+    final dayUsage = ref.watch(appsUsageProvider(_filter.selectedDay)).value;
+    final total = dayUsage?.values.fold<int>(0, (a, u) => a + u.screenTime) ?? 0;
+    final shares = (filteredApps.value ?? [])
+        .take(5)
+        .map((p) => total <= 0
+            ? 0.0
+            : ((dayUsage?[p]?.screenTime ?? 0) / total).toDouble())
+        .toList();
+
     return DefaultRefreshIndicator(
       onRefresh: () async {
         setState(() => _isLoading = true);
@@ -71,49 +82,23 @@ class _TabStatisticsState extends ConsumerState<TabStatistics> {
       child: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
-          /// Usage type selector and usage info card
+          /// Summary card with segmented share bar
           SliverSkeletonizer.zone(
             enabled: _isLoading,
             child: SliverUsageCards(
               usageType: _filter.usageType,
               usage: weeklyUsages[_filter.selectedDay] ?? const UsageModel(),
-              onUsageTypeChanged: (type) => setState(
-                () => _filter = _filter.copyWith(usageType: type),
-              ),
+              showSelector: false,
+              segments: shares,
+              onUsageTypeChanged: (_) {},
             ),
           ),
 
-          20.vSliverBox,
-
-          /// Usage bar chart and selected day changer
-          SliverUsageChartPanel(
-            selectedDay: _filter.selectedDay,
-            selectedWeek: _filter.selectedWeek,
-            usageType: _filter.usageType,
-            barChartData: _isLoading
-                ? generateEmptyWeekUsage(_filter.selectedDay)
-                : weeklyUsages,
-            onDayOfWeekChanged: (day) =>
-                setState(() => _filter = _filter.copyWith(selectedDay: day)),
-            onWeekChanged: (day) => setState(
-                () => _filter = _filter.copyWith(selectedWeek: day.weekRange)),
-          ),
-
-          Row(
-            children: [
-              ContentSectionHeader(
-                title: context.locale.most_used_apps_heading,
-              ),
-
-              const Spacer(),
-
-              /// Current day
-              ContentSectionHeader(
-                title: _filter.selectedDay.dateString(context),
-              ),
-            ],
+          /// Share header
+          ContentSectionHeader(
+            title: "Share of screen time",
+            padding: const EdgeInsets.only(top: 24, bottom: 8),
           ).sliver,
-
 
           /// Most used apps list
           SliverAnimatedSwitcher(
@@ -132,23 +117,10 @@ class _TabStatisticsState extends ConsumerState<TabStatistics> {
                       usageType: _filter.usageType,
                       selectedDay: _filter.selectedDay,
                       position: itemPosition,
+                      rank: i,
                     ),
                   ),
           ),
-
-          20.vSliverBox,
-
-          /// Show all apps button
-          if (!_filter.includeAll && filteredApps.hasValue)
-            DefaultListTile(
-              isPrimary: true,
-              leading: const Icon(FluentIcons.select_all_off_20_regular),
-              titleText: context.locale.show_all_apps_tile_title,
-              trailing: const Icon(FluentIcons.chevron_down_20_filled),
-              onPressed: () => setState(
-                () => _filter = _filter.copyWith(includeAll: true),
-              ),
-            ).sliver,
 
           const SliverTabsBottomPadding(),
         ],

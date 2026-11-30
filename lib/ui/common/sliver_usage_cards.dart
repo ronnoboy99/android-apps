@@ -36,7 +36,16 @@ class SliverUsageCards extends StatelessWidget {
     required this.usage,
     required this.usageType,
     required this.onUsageTypeChanged,
+    this.showSelector = true,
+    this.segments,
   });
+
+  /// Hide the Screen/Data selector (Statistics mockup has none)
+  final bool showSelector;
+
+  /// When not null the screen-time card is the light summary card with a
+  /// segmented share bar (values are fractions 0..1 of the top apps)
+  final List<double>? segments;
 
   final UsageModel usage;
   final UsageType usageType;
@@ -47,6 +56,7 @@ class SliverUsageCards extends StatelessWidget {
     return SliverList.list(
       children: [
         /// Usage type selector
+        if (showSelector)
         DefaultSegmentedButton<UsageType>(
           selected: usageType,
           onChanged: (value) => onUsageTypeChanged(value),
@@ -70,11 +80,17 @@ class SliverUsageCards extends StatelessWidget {
         usageType == UsageType.screenUsage
 
             /// Screen usage card
-            ? _buildHeroCard(
-                context,
-                title: context.locale.screen_time_label,
-                value: usage.screenTime.seconds.toTimeFull(context),
-              )
+            ? (segments != null
+                ? _buildLightCard(
+                    context,
+                    title: "Screen time today",
+                    value: usage.screenTime.seconds.toTimeFull(context),
+                  )
+                : _buildHeroCard(
+                    context,
+                    title: context.locale.screen_time_label,
+                    value: usage.screenTime.seconds.toTimeFull(context),
+                  ))
 
             /// Mobile and Wifi usage card
             : Row(
@@ -102,6 +118,67 @@ class SliverUsageCards extends StatelessWidget {
               ),
       ],
     );
+  }
+
+  /// Light summary card with a segmented share bar (Statistics mockup)
+  Widget _buildLightCard(
+    BuildContext context, {
+    required String title,
+    required String value,
+  }) {
+    const palette = AppColors.shareBarPalette;
+    final shares = segments ?? const <double>[];
+    final used = shares.fold<double>(0, (a, b) => a + b).clamp(0.0, 1.0);
+
+    return RoundedContainer(
+      circularRadius: 24,
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.all(18),
+      alignment: Alignment.centerLeft,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          StyledText(title, fontSize: 13, isSubtitle: true),
+          6.vBox,
+          Skeleton.leaf(
+            child: StyledText(value, fontSize: 34, fontWeight: FontWeight.w600),
+          ),
+          16.vBox,
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: SizedBox(
+              height: 16,
+              child: Row(
+                children: [
+                  for (var i = 0; i < shares.length && i < palette.length; i++)
+                    if (shares[i] > 0) ...[
+                      Expanded(
+                        flex: (shares[i] * 1000).round().clamp(1, 1000),
+                        child: ColoredBox(color: palette[i]),
+                      ),
+                      const SizedBox(width: 2),
+                    ],
+                  if (used < 1)
+                    Expanded(
+                      flex: ((1 - used) * 1000).round().clamp(1, 1000),
+                      child: ColoredBox(
+                        color: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerHighest,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    ).animate().scale(
+          begin: const Offset(0.95, 0.95),
+          end: const Offset(1, 1),
+          curve: Curves.easeOutBack,
+          duration: AppConstants.defaultAnimDuration * 1.5,
+        );
   }
 
   /// Blue -> navy hero card matching the "Used today" card in the mockups

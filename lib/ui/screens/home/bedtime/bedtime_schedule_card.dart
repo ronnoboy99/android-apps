@@ -17,130 +17,151 @@ import 'package:mindful/core/extensions/ext_duration.dart';
 import 'package:mindful/core/extensions/ext_num.dart';
 import 'package:mindful/core/extensions/ext_widget.dart';
 import 'package:mindful/config/app_constants.dart';
-import 'package:mindful/core/utils/widget_utils.dart';
 import 'package:mindful/providers/restrictions/bedtime_provider.dart';
 import 'package:mindful/ui/common/rounded_container.dart';
 import 'package:mindful/ui/common/styled_text.dart';
-import 'package:mindful/ui/common/time_period_start_end_cards.dart';
+import 'package:mindful/core/database/adapters/time_of_day_adapter.dart';
+import 'package:mindful/ui/screens/home/bedtime/tab_bedtime.dart';
 
-/// The "Schedule" hero card: a blue -> navy gradient panel (matching the
-/// Mindful redesign) containing the editable start/end time pickers,
-/// total duration and the active-days selector.
+/// Bedtime hero (Schedule switch + time range) followed by the weekday chips,
+/// exactly like the Bedtime mockup.
 class BedtimeScheduleCard extends ConsumerWidget {
   const BedtimeScheduleCard({super.key});
+
+  Future<void> _pick(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool isStart,
+    required TimeOfDayAdapter initial,
+    required bool locked,
+  }) async {
+    if (locked) return;
+    final picked = await showTimePicker(context: context, initialTime: initial);
+    if (picked == null) return;
+    final t = TimeOfDayAdapter(hour: picked.hour, minute: picked.minute);
+    final n = ref.read(bedtimeScheduleProvider.notifier);
+    isStart ? n.setBedtimeStart(t) : n.setBedtimeEnd(t);
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isScheduleOn =
         ref.watch(bedtimeScheduleProvider.select((v) => v.isScheduleOn));
-
     final startTime =
         ref.watch(bedtimeScheduleProvider.select((v) => v.scheduleStartTime));
-
     final endTime =
         ref.watch(bedtimeScheduleProvider.select((v) => v.scheduleEndTime));
-
-    final totalDuration = ref.watch(bedtimeScheduleProvider
-        .select((v) => v.scheduleDurationInMins.minutes));
-
+    final shouldStartDnd =
+        ref.watch(bedtimeScheduleProvider.select((v) => v.shouldStartDnd));
     final scheduleDays = ref
         .watch(bedtimeScheduleProvider.select((value) => value.scheduleDays));
+    final scheme = Theme.of(context).colorScheme;
 
-    return RoundedContainer(
-      circularRadius: 24,
-      borderRadius: getBorderRadiusFromPosition(ItemPosition.top),
-      padding: const EdgeInsets.all(16),
-      gradient: const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: AppColors.heroGradient,
-      ),
+    const timeStyle = TextStyle(
+      color: Colors.white,
+      fontSize: 30,
+      fontWeight: FontWeight.w600,
+    );
 
-      /// Everything inside the hero card defaults to white text/icons so we
-      /// don't have to touch the shared TimeCard/StyledText widgets.
-      child: DefaultTextStyle.merge(
-        style: const TextStyle(color: Colors.white),
-        child: Theme(
-          data: Theme.of(context).copyWith(
-            disabledColor: Colors.white54,
-            hintColor: Colors.white70,
-            focusColor: Colors.white24,
-            colorScheme: Theme.of(context).colorScheme.copyWith(
-                  onSurface: Colors.white,
-                  onSurfaceVariant: Colors.white70,
-                  surface: Colors.white,
-                  primary: Colors.white,
-                ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        8.vBox,
+        RoundedContainer(
+          circularRadius: 24,
+          alignment: Alignment.centerLeft,
+          padding: const EdgeInsets.all(22),
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: AppColors.heroGradient,
           ),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              /// Schedule start time
-              TimePeriodStartEndCards(
-                enabled: !isScheduleOn,
-                bgColor: Colors.white.withValues(alpha: 0.12),
-                startTime: startTime,
-                endTime: endTime,
-                onStartTimeChanged:
-                    ref.read(bedtimeScheduleProvider.notifier).setBedtimeStart,
-                onEndTimeChanged:
-                    ref.read(bedtimeScheduleProvider.notifier).setBedtimeEnd,
-              ),
-
-              /// Total calculated bedtime duration
-              16.vBox,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Expanded(child: Divider(color: Colors.white24)),
-                  12.hBox,
-                  StyledText(
-                    totalDuration.toTimeFull(context),
-                    color: Colors.white,
-                  ),
-                  12.hBox,
-                  const Expanded(child: Divider(color: Colors.white24)),
-                ],
-              ),
-
-              /// Schedule selected Days, squircle chips matching the
-              /// redesign's "light" (on dark) control style.
-              24.vBox,
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: List.generate(
-                  7,
-                  (index) => Expanded(
-                    child: RoundedContainer(
-                      circularRadius: 14,
-                      height: 44,
-                      width: 44,
-                      margin: const EdgeInsets.symmetric(horizontal: 2),
-                      color: scheduleDays[index]
-                          ? Colors.white
-                          : Colors.white.withValues(alpha: 0.18),
-                      onPressed: isScheduleOn
-                          ? null
-                          : () => ref
-                              .read(bedtimeScheduleProvider.notifier)
-                              .toggleScheduleDay(index),
-                      child: StyledText(
-                        AppConstants.daysShort(context)[index],
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        textAlign: TextAlign.center,
-                        color: scheduleDays[index]
-                            ? AppColors.navy
-                            : Colors.white70,
-                      ).centered,
-                    ),
+                children: [
+                  const StyledText("Schedule",
+                      fontSize: 13, color: Colors.white),
+                  Switch(
+                    value: isScheduleOn,
+                    onChanged: (v) =>
+                        TabBedtime.setScheduleStatus(ref, context, v),
+                    activeTrackColor: Colors.white,
+                    activeThumbColor: AppColors.navy,
+                    inactiveTrackColor: Colors.white.withValues(alpha: 0.4),
+                    inactiveThumbColor: Colors.white,
                   ),
-                ),
+                ],
+              ),
+              10.vBox,
+
+              /// Tap start or end to change it
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  GestureDetector(
+                    onTap: () => _pick(context, ref,
+                        isStart: true,
+                        initial: startTime,
+                        locked: isScheduleOn),
+                    child: Text(startTime.format(context), style: timeStyle),
+                  ),
+                  const Text(" – ", style: timeStyle),
+                  GestureDetector(
+                    onTap: () => _pick(context, ref,
+                        isStart: false,
+                        initial: endTime,
+                        locked: isScheduleOn),
+                    child: Text(endTime.format(context), style: timeStyle),
+                  ),
+                ],
+              ),
+              4.vBox,
+              StyledText(
+                shouldStartDnd
+                    ? "Apps paused and Do Not Disturb on"
+                    : "Apps paused",
+                fontSize: 13,
+                color: Colors.white,
               ),
             ],
           ),
         ),
-      ),
+        20.vBox,
+
+        /// Schedule days
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: List.generate(
+            7,
+            (index) => RoundedContainer(
+              circularRadius: 14,
+              height: 44,
+              width: 44,
+              color: scheduleDays[index]
+                  ? scheme.onSurface
+                  : scheme.surfaceContainer,
+              onPressed: isScheduleOn
+                  ? null
+                  : () => ref
+                      .read(bedtimeScheduleProvider.notifier)
+                      .toggleScheduleDay(index),
+              child: StyledText(
+                AppConstants.daysShort(context)[index],
+                fontSize: 13,
+                fontWeight:
+                    scheduleDays[index] ? FontWeight.w600 : FontWeight.w400,
+                textAlign: TextAlign.center,
+                color: scheduleDays[index]
+                    ? scheme.surface
+                    : AppColors.slateDark,
+              ).centered,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

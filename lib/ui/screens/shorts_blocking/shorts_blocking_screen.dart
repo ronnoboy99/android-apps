@@ -19,6 +19,10 @@ import 'package:mindful/providers/restrictions/wellbeing_provider.dart';
 import 'package:mindful/providers/system/permissions_provider.dart';
 import 'package:mindful/providers/usage/shorts_screen_time_provider.dart';
 import 'package:mindful/ui/common/content_section_header.dart';
+import 'package:mindful/config/app_colors.dart';
+import 'package:mindful/core/extensions/ext_duration.dart';
+import 'package:mindful/core/extensions/ext_int.dart';
+import 'package:mindful/ui/common/rounded_container.dart';
 import 'package:mindful/ui/common/scaffold_shell.dart';
 import 'package:mindful/ui/common/sliver_tabs_bottom_padding.dart';
 import 'package:mindful/ui/common/styled_text.dart';
@@ -53,21 +57,35 @@ class ShortsBlockingScreen extends ConsumerWidget {
           icon: FluentIcons.arrow_flow_diagonal_up_right_12_filled,
           filledIcon: FluentIcons.arrow_flow_diagonal_up_right_12_filled,
           titleText: context.locale.shorts_blocking_tab_title,
+          subtitleText: "Hide short-form video",
           sliverBody: CustomScrollView(
             physics: const BouncingScrollPhysics(),
             slivers: [
-              /// Information about shorts blocking
-              StyledText(context.locale.shorts_blocking_tab_info).sliver,
-
-              /// Short content header
-              ContentSectionHeader(title: context.locale.short_content_heading)
-                  .sliver,
-
-              /// Short usage progress bar
-              ShortsTimerChart(
-                haveNecessaryPerms: haveAccessibilityPermission,
-                allowedTimeSec: max(allowedShortContentTimeSec, 0),
-                remainingTimeSec: remainingTimeSec,
+              /// Hero card
+              RoundedContainer(
+                circularRadius: 24,
+                margin: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.all(22),
+                alignment: Alignment.centerLeft,
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: AppColors.heroGradient,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const StyledText("Shorts watched today",
+                        fontSize: 13, color: Colors.white),
+                    const SizedBox(height: 6),
+                    StyledText(
+                      shortsScreenTimeSec.seconds.toTimeFull(context),
+                      fontSize: 34,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ],
+                ),
               ).sliver,
 
               const AccessibilityPermissionCard(),

@@ -11,7 +11,6 @@
 import 'package:flutter/material.dart';
 import 'package:mindful/core/enums/item_position.dart';
 import 'package:mindful/core/extensions/ext_num.dart';
-import 'package:mindful/core/utils/widget_utils.dart';
 import 'package:mindful/ui/common/rounded_container.dart';
 import 'package:mindful/ui/common/styled_text.dart';
 
@@ -59,9 +58,11 @@ class DefaultListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return RoundedContainer(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      margin: margin ?? const EdgeInsets.only(top: 4),
-      borderRadius: getBorderRadiusFromPosition(position ?? ItemPosition.none),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      margin: margin ?? const EdgeInsets.only(top: 12),
+      // Mockup style: every row is its own fully rounded card, so the
+      // joined-corner ItemPosition grouping is intentionally ignored.
+      borderRadius: BorderRadius.circular(24),
       color:
           isPrimary ? Theme.of(context).colorScheme.secondaryContainer : color,
       onPressed: enabled ? onPressed : null,
@@ -94,8 +95,8 @@ class DefaultListTile extends StatelessWidget {
                   titleText != null
                       ? StyledText(
                           titleText!,
-                          fontSize: 16,
-                          fontWeight: isPrimary ? FontWeight.w500 : null,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
                           color: enabled ? accent : Theme.of(context).hintColor,
                         )
                       : title ?? 0.vBox,
@@ -104,7 +105,7 @@ class DefaultListTile extends StatelessWidget {
                   subtitleText != null
                       ? StyledText(
                           subtitleText!,
-                          fontSize: 14,
+                          fontSize: 13,
                           isSubtitle: true,
                         )
                       : subtitle ?? 0.vBox,
@@ -135,7 +136,19 @@ class DefaultListTile extends StatelessWidget {
                         onChanged: enabled ? (_) {} : null,
                       ),
                     )
-                  : trailing ?? 0.hBox,
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        trailing ?? 0.hBox,
+                        // Chevron on tappable rows, as in the mockups
+                        if (onPressed != null && trailing is! Icon)
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            size: 22,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                      ],
+                    ),
         ],
       ),
     );

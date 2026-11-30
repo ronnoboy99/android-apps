@@ -10,6 +10,8 @@
 
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
+import 'package:mindful/core/extensions/ext_int.dart';
+import 'package:mindful/ui/common/styled_text.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/core/enums/item_position.dart';
@@ -50,16 +52,16 @@ class AppTimerTile extends ConsumerWidget {
         : DefaultHero(
             tag: HeroTags.appTimerTileTag(appInfo.packageName),
             child: DefaultListTile(
-              position: ItemPosition.top,
-              titleText: context.locale.app_timer_tile_title,
+              titleText: "Daily limit",
               enabled: !appInfo.isImpSysApp,
-              subtitleText: appTimer > 0
-                  ? appTimer.seconds.toTimeFull(context)
-                  : context.locale.app_limit_status_not_set,
-              leadingIcon: FluentIcons.timer_20_regular,
               accent: isPurged ? Theme.of(context).colorScheme.error : null,
-              trailing:
-                  isPurged ? Text(context.locale.timer_status_paused) : null,
+              trailing: StyledText(
+                appTimer > 0
+                    ? appTimer.seconds.toTimeShort(context)
+                    : context.locale.app_limit_status_not_set,
+                fontSize: 14,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
               onPressed: () => _pickAppTimer(context, ref),
             ),
           );
