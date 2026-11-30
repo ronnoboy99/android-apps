@@ -1,6 +1,8 @@
 name: Unpack Mindful
 
 on:
+  push:
+    branches: [mindful-apk-build]
   workflow_dispatch:
 
 permissions:
@@ -15,6 +17,7 @@ jobs:
           ref: mindful-apk-build
       - name: Unzip Mindful project to repo root
         run: |
+          if [ ! -f Mindful-updated_0_uw54.zip ]; then echo "No zip to unpack, skipping"; exit 0; fi
           ls -la
           unzip -o Mindful-updated_0_uw54.zip
           ls -la Mindful
