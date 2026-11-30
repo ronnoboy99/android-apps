@@ -1,5 +1,7 @@
 name: Unpack Mindful v2
 on:
+  push:
+    branches: [mindful-apk-build]
   workflow_dispatch:
 permissions:
   contents: write
@@ -29,9 +31,20 @@ jobs:
           unzip -o "$ZIP"
           ls -la
           SRC=""
-          if [ -f Mindful/pubspec.yaml ]; then SRC="Mindful"; else for d in */; do if [ -f "${d}pubspec.yaml" ]; then SRC="${d%/}"; break; fi; done; fi
+          if [ -f Mindful/pubspec.yaml ]; then SRC="Mindful"; fi
+          if [ -z "$SRC" ]; then for d in */; do if [ -f "${d}pubspec.yaml" ]; then SRC="${d%/}"; break; fi; done; fi
           echo "Source folder: $SRC"
-          if [ -z "$SRC" ]; then if [ -f pubspec.yaml ]; then echo "Zip contents are at repo root already"; else echo "Could not find extracted project folder"; exit 1; fi; else test -f "$SRC/pubspec.yaml"; rsync -a --exclude '/.github/workflows/build.yml' --exclude '/android/build.gradle' --exclude '/android/settings.gradle' --exclude '/android/app/build.gradle' --exclude '/android/gradle.properties' --exclude '/android/gradle/wrapper/gradle-wrapper.properties' --exclude '/android/gradlew' --exclude '/android/gradlew.bat' "$SRC"/ ./; fi
+          if [ -z "$SRC" ]; then
+            if [ -f pubspec.yaml ]; then
+              echo "Zip contents are at repo root already"
+            else
+              echo "Could not find extracted project folder"
+              exit 1
+            fi
+          else
+            test -f "$SRC/pubspec.yaml"
+            rsync -a --exclude '/.github/workflows/build.yml' --exclude '/android/build.gradle' --exclude '/android/settings.gradle' --exclude '/android/app/build.gradle' --exclude '/android/gradle.properties' --exclude '/android/gradle/wrapper/gradle-wrapper.properties' --exclude '/android/gradlew' --exclude '/android/gradlew.bat' "$SRC"/ ./
+          fi
           cp -a /tmp/keep/.github/workflows/build.yml .github/workflows/build.yml
           cp -a /tmp/keep/android/build.gradle android/build.gradle
           cp -a /tmp/keep/android/settings.gradle android/settings.gradle
