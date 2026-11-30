@@ -1,0 +1,62 @@
+name: Unpack Mindful v2
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: mindful-apk-build
+      - name: Unpack new Mindful zip, preserving fixed build files
+        run: |
+          set -e
+          ZIP="Mindful-updated_1__1_ldy8.zip"
+          if [ ! -f "$ZIP" ]; then echo "No zip found, nothing to do"; exit 0; fi
+          ls -lh "$ZIP"
+          unzip -l "$ZIP" | head -n 120
+          mkdir -p /tmp/keep/.github/workflows /tmp/keep/android/gradle/wrapper /tmp/keep/android/app
+          cp -a .github/workflows/build.yml /tmp/keep/.github/workflows/build.yml
+          cp -a android/build.gradle /tmp/keep/android/build.gradle
+          cp -a android/settings.gradle /tmp/keep/android/settings.gradle
+          cp -a android/app/build.gradle /tmp/keep/android/app/build.gradle
+          cp -a android/gradle.properties /tmp/keep/android/gradle.properties
+          cp -a android/gradle/wrapper/gradle-wrapper.properties /tmp/keep/android/gradle/wrapper/gradle-wrapper.properties
+          cp -a android/gradlew /tmp/keep/android/gradlew || true
+          cp -a android/gradlew.bat /tmp/keep/android/gradlew.bat || true
+          unzip -o "$ZIP"
+          ls -la
+          SRC=""
+          if [ -f Mindful/pubspec.yaml ]; then SRC="Mindful"; else for d in */; do if [ -f "${d}pubspec.yaml" ]; then SRC="${d%/}"; break; fi; done; fi
+          echo "Source folder: $SRC"
+          if [ -z "$SRC" ]; then if [ -f pubspec.yaml ]; then echo "Zip contents are at repo root already"; else echo "Could not find extracted project folder"; exit 1; fi; else test -f "$SRC/pubspec.yaml"; rsync -a --exclude '/.github/workflows/build.yml' --exclude '/android/build.gradle' --exclude '/android/settings.gradle' --exclude '/android/app/build.gradle' --exclude '/android/gradle.properties' --exclude '/android/gradle/wrapper/gradle-wrapper.properties' --exclude '/android/gradlew' --exclude '/android/gradlew.bat' "$SRC"/ ./; fi
+          cp -a /tmp/keep/.github/workflows/build.yml .github/workflows/build.yml
+          cp -a /tmp/keep/android/build.gradle android/build.gradle
+          cp -a /tmp/keep/android/settings.gradle android/settings.gradle
+          cp -a /tmp/keep/android/app/build.gradle android/app/build.gradle
+          cp -a /tmp/keep/android/gradle.properties android/gradle.properties
+          cp -a /tmp/keep/android/gradle/wrapper/gradle-wrapper.properties android/gradle/wrapper/gradle-wrapper.properties
+          cp -a /tmp/keep/android/gradlew android/gradlew || true
+          cp -a /tmp/keep/android/gradlew.bat android/gradlew.bat || true
+          if [ -n "$SRC" ]; then rm -rf "$SRC"; fi
+          rm -f "$ZIP"
+          rm -f .github/workflows/unpack-mindful.yml
+          ls -la
+          test -f pubspec.yaml
+          test -f .github/workflows/build.yml
+          grep -q "Generate release keystore" .github/workflows/build.yml
+          grep -q "gradle-9.5.0" android/gradle/wrapper/gradle-wrapper.properties
+          grep -q "28.2.13676358" android/app/build.gradle
+          echo "New files check:"
+          ls lib/ui/features/bedtime/ || true
+          git status --short | head -n 100
+      - name: Commit unpacked update
+        run: |
+          git config user.name "ronnoboy99"
+          git config user.email "ronnoboy99@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Update Mindful with new UI version (lib changes, preserving fixed build config)" || echo "Nothing to commit"
+          git push origin mindful-apk-build
