@@ -79,7 +79,7 @@ class ShortsBlockingScreen extends ConsumerWidget {
                         fontSize: 13, color: Colors.white),
                     const SizedBox(height: 6),
                     StyledText(
-                      shortsScreenTimeSec.seconds.toTimeFull(context),
+                      Duration(seconds: shortsScreenTimeSec).toTimeFull(context),
                       fontSize: 34,
                       fontWeight: FontWeight.w600,
                       color: Colors.white,
