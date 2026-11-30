@@ -30,10 +30,20 @@ subprojects {
             jvmTarget.set(JvmTarget.JVM_17)
         }
     }
-    afterEvaluate {
-        if (it.hasProperty('android')) {
-            it.android.compileOptions.sourceCompatibility = JavaVersion.VERSION_17
-            it.android.compileOptions.targetCompatibility = JavaVersion.VERSION_17
+    plugins.withId('com.android.library') {
+        extensions.configure(com.android.build.gradle.LibraryExtension) {
+            compileOptions {
+                sourceCompatibility = JavaVersion.VERSION_17
+                targetCompatibility = JavaVersion.VERSION_17
+            }
+        }
+    }
+    plugins.withId('com.android.application') {
+        extensions.configure(com.android.build.gradle.AppExtension) {
+            compileOptions {
+                sourceCompatibility = JavaVersion.VERSION_17
+                targetCompatibility = JavaVersion.VERSION_17
+            }
         }
     }
 }
