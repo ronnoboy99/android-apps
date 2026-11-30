@@ -30,14 +30,4 @@ subprojects {
             jvmTarget.set(JvmTarget.JVM_17)
         }
     }
-    plugins.withId('com.android.library') {
-        def androidExt = extensions.getByType(com.android.build.gradle.LibraryExtension)
-        androidExt.compileOptions.sourceCompatibility = JavaVersion.VERSION_17
-        androidExt.compileOptions.targetCompatibility = JavaVersion.VERSION_17
-    }
-    plugins.withId('com.android.application') {
-        def androidExt = extensions.getByType(com.android.build.gradle.AppExtension)
-        androidExt.compileOptions.sourceCompatibility = JavaVersion.VERSION_17
-        androidExt.compileOptions.targetCompatibility = JavaVersion.VERSION_17
-    }
 }
