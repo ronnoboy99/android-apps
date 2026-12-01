@@ -1,4 +1,4 @@
-name: Build Flick APK
+name: Build Walls APK
 
 on:
   workflow_dispatch:
@@ -8,6 +8,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Unpack Walls project to repo root
+        run: |
+          unzip -o Walls_v12.zip
+          ls -la Walls
+          shopt -s dotglob
+          mv Walls/* .
+          rmdir Walls
+          rm Walls_v12.zip
+          ls -la
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -20,5 +29,5 @@ jobs:
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: flick-debug-apk
+          name: walls-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
