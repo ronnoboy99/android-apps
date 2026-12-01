@@ -1,4 +1,4 @@
-name: Build Flick APK
+name: Build Mindful Compose APK
 
 on:
   workflow_dispatch:
@@ -8,11 +8,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Unpack Mindful Compose project to repo root
+        run: |
+          unzip -o Mindful-Compose_0_3hv1.zip
+          ls -la Mindful
+          shopt -s dotglob
+          mv Mindful/* .
+          rmdir Mindful
+          rm Mindful-Compose_0_3hv1.zip
+          ls -la
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
+      - name: Set up Gradle 8.14.2
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.2'
+      - name: Generate Gradle wrapper
+        run: gradle wrapper --gradle-version 8.14.2
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
       - name: Build debug APK
@@ -20,5 +35,5 @@ jobs:
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: flick-debug-apk
+          name: mindful-compose-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
