@@ -10,12 +10,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unpack Walls project to repo root
         run: |
-          unzip -o Walls_v14.zip
+          unzip -o Walls_v15.zip
           ls -la Walls
           shopt -s dotglob
           mv Walls/* .
           rmdir Walls
-          rm Walls_v14.zip
+          rm Walls_v15.zip
           ls -la
       - name: Set up JDK 17
         uses: actions/setup-java@v4
