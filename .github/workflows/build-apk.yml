@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unzip project
         run: |
-          unzip -o SphereLauncher_1.zip
+          unzip -o SphereLauncher_v0.2.zip
           echo "sdk.dir=$ANDROID_HOME" > SphereLauncher/local.properties
           ls -la SphereLauncher
       - name: Set up JDK 17
